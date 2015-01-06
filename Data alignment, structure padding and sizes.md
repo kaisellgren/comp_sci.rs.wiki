@@ -93,6 +93,12 @@ And we're using 6-bytes less memory.
 
 For certain types of applications, it may be necessary to adjust the way we allocate data on memory to avoid superfluous padding and thus unnecessary use of memory.
 
+However, adjusting a few scalar values in your Rust programs is not probably going to yield any significant memory savings, but things get more interesting when we apply these ideas to data structures.
+
+## Structure padding
+
+Struct sizes are power of 2.
+
 ## Rust functionality
 
 Rust provides functionality for dealing with data alignment. The most common functions are [align_of](http://doc.rust-lang.org/std/mem/fn.align_of.html) and [min_align_of](http://doc.rust-lang.org/std/mem/fn.min_align_of.html).

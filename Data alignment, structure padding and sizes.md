@@ -89,7 +89,7 @@ Now we end up with this memory layout:
 *--------*--------*
 ```
 
-And we're using 6-bytes less memory.
+And we're using 6-bytes less memory without sacrificing read performance.
 
 For certain types of applications, it may be necessary to adjust the way we allocate data on memory to avoid superfluous padding and thus unnecessary use of memory.
 
@@ -97,42 +97,10 @@ However, adjusting a few scalar values in your Rust programs is not probably goi
 
 ## Structure padding
 
-Struct sizes are power of 2.
+Struct sizes are 
 
 ## Rust functionality
 
 Rust provides functionality for dealing with data alignment. The most common functions are [align_of](http://doc.rust-lang.org/std/mem/fn.align_of.html) and [min_align_of](http://doc.rust-lang.org/std/mem/fn.min_align_of.html).
 
 Here's an example:
-
-```rust
-struct Foo {
-    a: u16, // 2-bytes.
-    b: u16, // 2-bytes.
-}
-
-fn main() {
-    println!("size_of(): {}, align_of(): {}, min_align_of(): {}",
-        mem::size_of::<Foo>(),
-        mem::align_of::<Foo>(),
-        mem::min_align_of::<Foo>(),
-    );
-}
-```
-
-This is how it would output on a 64-bit platform:
-
-```
-size_of(): 4, align_of(): 8, min_align_of(): 2
-```
-
-**size_of()**
-
-For primitive types like `u8`, etc. the size is self-explanatory. However, for structs the size depends on TODO
-The size is always in multiples of 2. For example, a struct that has a logical size of 12 (like three u32's) would still require a size of 16, the remaining 4-bytes would be considered data padding.
-
-**align_of()**
-
-The alignment on a 64-bit platform is naturally 8-bytes.
-
-**min_align_of()**

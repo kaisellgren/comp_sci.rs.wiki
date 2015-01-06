@@ -13,9 +13,9 @@ The storage for data does not normally start at arbitrary byte addresses in memo
 Consider the following stack allocations:
 
 ```rust
-let foo = 0u8; // 1-byte.
-let bar = true; // 1-byte.
-let baz = u64; // 8-bytes.
+let a = 0u8; // 1-byte.
+let b = true; // 1-byte.
+let bigvalue = 0u64; // 8-bytes.
 ```
 
 Had you not learnt anything about data alignment, you might assume that these values would occupy a continuous span of 10-bytes in memory. This is not the case. To continue our journey, we're going to print the memory addresses of our data, but to do so, we need to cast our values to raw pointers (either `*const` or `*mut` in Rust):

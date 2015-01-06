@@ -13,26 +13,58 @@ The storage for data does not normally start at arbitrary byte addresses in memo
 Consider the following stack allocations:
 
 ```rust
-let foo = 0u8;
-let bar = true;
-let baz = u64;
+let foo = 0u8; // 1-byte.
+let bar = true; // 1-byte.
+let baz = u64; // 8-bytes.
 ```
 
-Had you not learnt anything about data alignment, you might assume that these values would occupy a continuous span of bytes in memory. This is not the case. To continue our journey, we're going to print the memory addresses of our data, but to do so, we need to cast our values to raw pointers (either `*const` or `*mut*` in Rust):
+Had you not learnt anything about data alignment, you might assume that these values would occupy a continuous span of 10-bytes in memory. This is not the case. To continue our journey, we're going to print the memory addresses of our data, but to do so, we need to cast our values to raw pointers (either `*const` or `*mut` in Rust):
 
 ```rust
-let foo = &0u8 as *const u8;
-let bar = &true as *const bool;
-let baz = &0u64 as *const u64;
+let a = 0u8; // 1-byte.
+let b = true; // 1-byte.
+let bigvalue = 0u64; // 8-bytes.
 
-println!("{}, {}, {}", foo, bar, baz);
+println!("{}, {}, {}", &a as *const u8, &b as *const bool, &bigvalue as *const u64);
 ```
 
 This prints the following on my 64-bit machine:
 
 ```
-0x465f413, 0x465f407, 0x465f3f0
+0x4dff417, 0x4dff416, 0x4dff408
 ```
+
+Let me visualize these results manually:
+
+```
+0x4dff417 //     a        (u8)   1-byte
+0x4dff416 // -1  b        (bool) 1-byte
+0x4dff408 // -14 bigvalue (u64)  8-bytes
+```
+
+The way stack allocations work depends on the ABI. Most stack allocations *grow downwards*, which is the case here. Therefore, the `bigvalue` we allocated has the lowest memory address.
+
+The difference between our `a` and `b` addresses is -1. This means that these two values, in fact, are consecutively located in memory. However, the difference between `b` and `bigvalue` addresses is a whopping -14! Since a `u64` takes 8-bytes, there is 6-bytes of extra space between the two.
+
+This all becomes clearer once we model this visually. Note: this represents a 64-bit machine with a word size of 8-bytes:
+
+```
+*--------*--------*
+|ab      |bigvalue*
+*--------*--------*
+```
+
+Each box here represents a word, i.e. 8-bytes on a 64-bit machine. The first two values fit well within the first box, but our ´bigvalue´ is located under the second box/word.
+
+Without data alignment, our situation would look like this:
+
+```
+*--------*--------*
+|abbigval|ue      *
+*--------*--------*
+```
+
+Which means that accessing our `bigvalue` requires reading 2 words instead of 1.
 
 ## Rust functionality
 

@@ -8,7 +8,7 @@ Aligning data in memory to be in multiples of word size helps the read performan
 
 ## Rust functionality
 
-Rust provides functionality for dealing with data alignment. The most common functions are [http://doc.rust-lang.org/std/mem/fn.align_of.html](align_of()) and [http://doc.rust-lang.org/std/mem/fn.min_align_of.html](min_align_of()).
+Rust provides functionality for dealing with data alignment. The most common functions are [http://doc.rust-lang.org/std/mem/fn.align_of.html](align_of) and [http://doc.rust-lang.org/std/mem/fn.min_align_of.html](min_align_of).
 
 Here's an example:
 

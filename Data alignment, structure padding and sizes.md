@@ -53,7 +53,7 @@ Let me visualize these results manually:
 0x4dff408 // -14 bigvalue (u64)  8-bytes
 ```
 
-The way stack allocations work depends on the ABI. Most stack allocations *grow downwards*, which is the case here. Therefore, the `bigvalue` we allocated has the lowest memory address.
+The way stack allocations work depends on the ABI (Application Binary Interface). Most stack allocations *grow downwards*, which is the case here. Therefore, the `bigvalue` we allocated has the lowest memory address.
 
 The difference between our `a` and `b` addresses is -1. This means that these two values, in fact, are consecutively located in memory. However, the difference between `b` and `bigvalue` addresses is a whopping -14! Since a `u64` takes 8-bytes, there is 6-bytes of extra space between the two.
 

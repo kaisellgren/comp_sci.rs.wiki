@@ -64,6 +64,7 @@ This all becomes clearer once we model this visually. Note: this represents a 64
 |ab000000|bigvalue*
 *--------*--------*
 ```
+*Note: I'm representing these boxes from left-to-right for clarity, even though stack allocations grow downwards.*
 
 Each box here represents a word, i.e. 8-bytes on a 64-bit machine. The first two values fit well within the first box, but our `bigvalue` is located under the second box/word. Zeroes represent arbitrary bytes used as padding to achieve this alignment.
 

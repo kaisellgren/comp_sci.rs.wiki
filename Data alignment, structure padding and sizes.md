@@ -194,7 +194,105 @@ Something you might ask is that why do compilers not reorder our struct fields f
 
 In case of Rust, the reason is probably, because it's a safer choice to not reorder them -- or at least, because the language is still in its infancy and it has not been considered a priority. Things might change with Rust, however.
 
-## Packing
+## Packing data
+
+While reordering your struct can help minimizing the memory footprint, there are other techniques you might want to use as well.
+
+### Bitflags
+
+Let's say you want to have a few boolean fields. Each of these consume one byte of memory and therefore it may be a better idea to encode those booleans as bitflags.
+
+Rust has a special macro called [bitflags!](http://doc.rust-lang.org/std/macro.bitflags!.html), which generates a struct that holds a set of C-style bitmask flags (`struct foo { int bitfield:1, int another: 31 }`).
+
+Here's an example:
+
+```rust
+bitflags! {
+    flags MyFlags: u8 {
+        const FLAG_A = 0b00000001,
+        const FLAG_B = 0b00000010,
+        const FLAG_C = 0b00000100,
+        const FLAG_ABC = FLAG_A.bits | FLAG_B.bits | FLAG_C.bits,
+    }
+}
+```
+
+The size of this `MyFlags` struct equals to 1, and gives you the opportunity to encode several booleans (or other data) more efficiently.
+
+### pack()
+
+In most C compilers, you can define a pragma that alters how a struct is packed/aligned. For example, a `#pragma pack(2)` would force any struct member with an alignment greater than 2, to become 2.
+
+For example:
+
+```c
+// pragma_directives_pack.cpp
+#include <stddef.h>
+#include <stdio.h>
+
+struct S {
+   int i;   // size 4
+   short j;   // size 2
+   double k;   // size 8
+};
+
+#pragma pack(2)
+struct T {
+   int i;
+   short j;
+   double k;
+};
+
+int main() {
+   printf("%d ", offsetof(S, i));
+   printf("%d ", offsetof(S, j));
+   printf("%d\n", offsetof(S, k));
+
+   printf("%d ", offsetof(T, i));
+   printf("%d ", offsetof(T, j));
+   printf("%d\n", offsetof(T, k));
+}
+```
+
+Would output:
+
+```
+0 4 8
+0 4 6
+```
+
+Because it forces the alignment for double to be 2 instead of the usual 4. This means that the struct will be packed more tightly, but you will give up read performance.
+
+Rust only supports a simple flag without parameters at this point:
+
+```rust
+struct Simple {
+    a: u32, // 4-bytes.
+    b: u16, // 2-bytes.
+    c: u32, // 4-bytes.
+}
+
+#[repr(packed)]
+struct Simple2 {
+    a: u32, // 4-bytes.
+    b: u16, // 2-bytes.
+    c: u32, // 4-bytes.
+}
+```
+
+The memory layouts look like this:
+
+```
+*--------*--------*
+|aaaabb00|cccc    |
+*--------*--------*
+
+*--------*--------*
+|aaaabbcc|cc      |
+*--------*--------*
+```
+
+This is because Rust is forcing the alignment to be 1, as if you specified `pack(1)` in C.
 
 ## CPU caches
 
@@ -208,7 +306,7 @@ While reordering struct fields may help in terms of memory use, beware of your d
 
 ### Cache line bouncing
 
-Another thing to be aware of is *cache line bouncing* in multi-threaded environments. If you are parallely reading and writing to a struct, you should make sure your reads go to different cache lines than the writes. This helps minimizing expensive bus traffic.
+Another thing to be aware of is *cache line bouncing* in multi-threaded environments. If you are parallely writing to a struct, you should make sure your writes go to different cache lines. This helps minimizing expensive bus traffic.
 
 Let's consider this example:
 
@@ -223,6 +321,4 @@ Let's assume for a second that we have two threads A and B. Let's say that A onl
 
 You can fix this performance issue by adding enough padding between the struct fields. You need enough padding to ensure both fields fall within their own cache lines (which usually is 64-bytes). Rust provides no way to retrieve the size of the cache lines in the system.
 
-When trying to reduce cache line bouncing, and improving memory usage while increasing cache locality, it can prove to be very hard. In fact, in most cases it's all about finding the right balance.
-
-## Bitflags
+When trying to reduce cache line bouncing, and improving memory usage while increasing cache locality, it can prove to be very hard. In fact, in most cases it's all about experimenting and finding the right balance.

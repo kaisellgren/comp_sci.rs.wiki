@@ -85,7 +85,7 @@ Intermediate cases with data alignment such as this are possible:
 *--------*--------*
 ```
 
-Because this would still retain equal read performance in terms of having to fetch only one word of data.
+This would still maintain equal read performance in terms of having to fetch only one word of data.
 
 However, on many CPU architectures, it is less efficient (or even impossible) to load a `u16` from an odd memory address, or a `u32` from an address that isn't a multiple of 4, and so on. In fact, we can take a look at how the following is represented in memory:
 

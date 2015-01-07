@@ -196,6 +196,33 @@ In case of Rust, the reason is probably, because it's a safer choice to not reor
 
 ## Packing
 
-## Cache lines
+## CPU caches
+
+### Cache locality
+
+To achieve *cache locality*, you need to ensure your data accesses fit within a *cache line* — a block of memory used to transfer data between the memory and the CPU cache. When a CPU has cached a block of data from memory, it will keep track of its memory location and this record is called a *tag*.
+
+Cache lines usually come in sizes of 32-, 64-, and 128-bytes starting at some aligned address. To improve cache locality, What you want to do is to ensure the related and co-accessed struct fields are grouped together. For example, if you need to frequently access two struct fields, each of them separated far away from each other (let's say by 100-bytes), you wouldn't be well aligned for cache hits.
+
+While reordering struct fields may help in terms of memory use, beware of your data access patterns and do not accidentally trade cache hits for less memory, unless that is what you actually want.
+
+### Cache line bouncing
+
+Another thing to be aware of is *cache line bouncing* in multi-threaded environments. If you are parallely reading and writing to a struct, you should make sure your reads go to different cache lines than the writes. This helps minimizing expensive bus traffic.
+
+Let's consider this example:
+
+```rust
+struct Foo {
+    a: u32,
+    b: u32,
+}
+```
+
+Let's assume for a second that we have two threads A and B. Let's say that A only uses the `a` field, and B only uses the `b` field. This leads to poor performance if both threads write to their respective memory locations, because this forces the cache line to always be in the exclusive state of the MESI protocol in the L1 data cache of each CPU core (*cache coherency*).
+
+You can fix this performance issue by adding enough padding between the struct fields. You need enough padding to ensure both fields fall within their own cache lines (which usually is 64-bytes). Rust provides no way to retrieve the size of the cache lines in the system.
+
+When trying to reduce cache line bouncing, and improving memory usage while increasing cache locality, it can prove to be very hard. In fact, in most cases it's all about finding the right balance.
 
 ## Bitflags

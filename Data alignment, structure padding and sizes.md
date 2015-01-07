@@ -14,7 +14,7 @@ let b = true; // 1-byte.
 let bigvalue = 0u64; // 8-bytes.
 ```
 
-Had you not learnt anything about data alignment, you might assume that these values would occupy a continuous span of 10-bytes in memory. This is not the case.
+If you don't know anything about data alignment, you might assume that these values would occupy a continuous span of 10-bytes in memory. This is not the case.
 
 To continue with our journey, we're going to use the following function to print the memory addresses of our data:
 

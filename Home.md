@@ -1,1 +1,1 @@
-Welcome to the algorithms wiki!
+Check the "pages" menu on the right side.

@@ -84,16 +84,18 @@ let c = 0u32; // 4-bytes.
 The memory addresses for me were:
 
 ```
-0x53ffb2e (88079150)
-0x53ffb2c (88079148)
-0x53ffb2a (88079146)
+0x465fb26 (73792294)
+0x465fb24 (73792292)
+0x465fb20 (73792288)
 
 *--------*
 |a0bbcccc|
 *--------*
 ```
 
-As you can see, the `b` value with an alignment of 2 had some 1-byte padding in front of it. `c` has an alignment of 4 and it so happened to perfectly fall in position 4 (divisible by its alignment).
+As you can see, the `b` value with an alignment of 2 had some 1-byte padding in front of it. `c` has an alignment of 4 and it so happened to perfectly fall in position 4 (divisible by its alignment — 73792288 % 4 == 0).
+
+Rust provides a way to get the alignment of a struct or any type with its [min_align_Of](http://doc.rust-lang.org/std/mem/fn.min_align_of.html).
 
 ## Structure padding
 
@@ -103,27 +105,35 @@ Consider the following struct:
 
 ```rust
 struct NotSoSimple {
-    a: u16, // 2-bytes.
+    a: u32, // 4-bytes.
     b: u32, // 4-bytes.
-    c: u32, // 4-bytes.
+    c: u16, // 2-bytes.
 }
 ```
 
-The alignment of this struct is 4, because `b` and `c` have the widest alignment, of 4. Without them, the alignment would be 2.
+The alignment of this struct is 4, because `a` and `b` have the widest alignment, of 4. Without them, the alignment would be 2 due to `c`.
 
 Take a guess how much is the size of this struct?
 
-It is not 10-bytes. It's 16-bytes. Why is this? Earlier I mentioned something about trailing padding on structs. Structs receive padding at the end based on its alignment. Our struct here has the alignment of 8, therefore the memory layout will look like this:
+It is not 10-bytes. It's 12-bytes. Why is this? Earlier I mentioned something about trailing padding on structs. Structs receive padding at the end based on its alignment. Our struct here has the alignment of 4, therefore the memory layout will look like this:
 
 ```
 *--------*--------*
-|aabbbb00|cccc0000|
+|aaaabbbb|cc00    |
 *--------*--------*
 ```
 
-So what happens in reality is that not only do we get 2-bytes worth padding between `b` and `c`, but we also receive a whopping 4-bytes of padding at the end of the struct.
+So what happens in reality is that our `a` and `b` values align perfectly and so does `c`, but we also receive 2-bytes of padding at the end of the struct. This comes from the fact that our struct had an alignment of 4, so we had to add trailing padding due to `c` being too small.
 
-The purpose of this trailing padding of structs is that if you have an array of structs, we are guaranteed each of these structs are aligned in memory. A struct that is aligned is one with all its fields aligned.
+The purpose of this trailing padding is that if you have an array of structs, we are guaranteed each of these structs are aligned in memory. A struct that is aligned is one with all its fields aligned, and this will indeed hold true if we had two of these structs in an array:
+
+```
+*--------*--------*--------*--------*
+|aaaabbbb|cc00aaaa|bbbbcc00|        |
+*--------*--------*--------*--------*
+```
+
+Rust provides a way to get the size of a struct (or any type for that matter) with its [size_of](http://doc.rust-lang.org/std/mem/fn.size_of.html).
 
 ## Optimizing memory usage
 

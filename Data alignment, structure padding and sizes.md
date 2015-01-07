@@ -98,7 +98,7 @@ let c = 0u32; // 4-bytes.
 The memory addresses for me were:
 
 ```
-0x465fb26 (73792294)
+0x465fb27 (73792295)
 0x465fb24 (73792292)
 0x465fb20 (73792288)
 
@@ -169,7 +169,7 @@ We end up with this memory layout:
 *--------*--------*--------*
 ```
 
-Taking total of 24-bytes of memory. If we shift `b` field to be first:
+Taking total of 24-bytes of memory. If we shift `b` field to be the first:
 
 ```rust
 struct Foo {
@@ -227,14 +227,13 @@ In most C compilers, you can define a pragma that alters how a struct is packed/
 For example:
 
 ```c
-// pragma_directives_pack.cpp
 #include <stddef.h>
 #include <stdio.h>
 
 struct S {
-   int i;   // size 4
-   short j;   // size 2
-   double k;   // size 8
+   int i; // 4-bytes.
+   short j; // 2-bytes.
+   double k; // 8-bytes.
 };
 
 #pragma pack(2)

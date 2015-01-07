@@ -117,7 +117,7 @@ The alignment for structures requires more attention. So far we know how alignme
 Consider the following struct:
 
 ```rust
-struct NotSoSimple {
+struct Foo {
     a: u32, // 4-bytes.
     b: u32, // 4-bytes.
     c: u16, // 2-bytes.
@@ -182,7 +182,7 @@ We end up with this memory layout:
 
 ```
 *--------*--------*
-|bbbbbbbb|acc00000|
+|bbbbbbbb|a0cc0000|
 *--------*--------*
 ```
 
@@ -192,5 +192,10 @@ For certain types of applications such as operating systems or memory-constraine
 
 Something you might ask is that why do compilers not reorder our struct fields for us? In case of C, the language was originally designed for writing operating systems and other code close to the metal. An automatic reorder would interfere with a systems programmer's ability to lay out structs to match the byte and bit-level layouts of memory-mapped device control blocks.
 
-In case of Rust, the reason is probably, because it's a safer choice not to reorder them -- or at least, because the language is still in its infancy and it has not been considered a priority.
+In case of Rust, the reason is probably, because it's a safer choice to not reorder them -- or at least, because the language is still in its infancy and it has not been considered a priority. Things might change with Rust, however.
 
+## Packing
+
+## Cache lines
+
+## Bitflags

@@ -16,20 +16,33 @@ let bigvalue = 0u64; // 8-bytes.
 
 Had you not learnt anything about data alignment, you might assume that these values would occupy a continuous span of 10-bytes in memory. This is not the case.
 
-To continue with our journey, we're going to print the memory addresses of our data, but to do so, we need to cast our values to raw pointers (either `*const` or `*mut` in Rust):
+To continue with our journey, we're going to use the following function to print the memory addresses of our data:
+
+```rust
+fn address_of<T>(ptr: &T) -> uint {
+    unsafe {
+        mem::transmute(ptr)
+    }
+}
+```
+
+It will simply transmute (treat the given value as something else, unsafely) the given pointer to its value (address).
+
+Now back to our example:
 
 ```rust
 let a = 0u8; // 1-byte.
 let b = true; // 1-byte.
 let bigvalue = 0u64; // 8-bytes.
 
-println!("{}, {}, {}", &a as *const u8, &b as *const bool, &bigvalue as *const u64);
+// :x modified makes it print in hex.
+println!("{:x}, {:x}, {:x}", address_of(&a), address_of(&b), address_of(&bigvalue));
 ```
 
 This prints the following on my 64-bit machine:
 
 ```
-0x4dff417, 0x4dff416, 0x4dff408
+4dff417, 4dff416, 4dff408
 ```
 
 Let me visualize these results manually:
@@ -95,7 +108,7 @@ The memory addresses for me were:
 
 As you can see, the `b` value with an alignment of 2 had some 1-byte padding in front of it. `c` has an alignment of 4 and it so happened to perfectly fall in position 4 (divisible by its alignment — 73792288 % 4 == 0).
 
-Rust provides a way to get the alignment of a struct or any type with its [min_align_Of](http://doc.rust-lang.org/std/mem/fn.min_align_of.html).
+Rust provides a way to get the alignment of a struct or any type with its [min_align_of()](http://doc.rust-lang.org/std/mem/fn.min_align_of.html).
 
 ## Structure padding
 
@@ -133,34 +146,51 @@ The purpose of this trailing padding is that if you have an array of structs, we
 *--------*--------*--------*--------*
 ```
 
-Rust provides a way to get the size of a struct (or any type for that matter) with its [size_of](http://doc.rust-lang.org/std/mem/fn.size_of.html).
+Rust provides a way to get the size of a struct (or any type for that matter) with its [size_of()](http://doc.rust-lang.org/std/mem/fn.size_of.html).
 
 ## Optimizing memory usage
 
-If you'd like to use less memory, you can always swap the values in code:
+There are ways you can fine-tune your program in terms of memory use. In C (and increasingly in Rust) programs, people may shuffle the order of struct fields to optimize memory use. Consider the following struct:
 
 ```rust
-let bigvalue = 0u64; // 8-bytes.
-let a = 0u8; // 1-byte.
-let b = true; // 1-byte.
+struct Foo {
+    a: u8; // 1-byte.
+    b: u64; // 8-bytes.
+    c: u16; // 2-bytes.
+}
 ```
 
-Now we end up with this memory layout:
+We end up with this memory layout:
+
+```
+*--------*--------*--------*
+|a0000000|bbbbbbbb|cc000000|
+*--------*--------*--------*
+```
+
+Taking total of 24-bytes of memory. If we shift `b` field to be first:
+
+```rust
+struct Foo {
+    b: u64; // 8-bytes.
+    a: u8; // 1-byte.
+    c: u16; // 2-bytes.
+}
+```
+
+We end up with this memory layout:
 
 ```
 *--------*--------*
-|bigvalue|ab      *
+|bbbbbbbb|acc00000|
 *--------*--------*
 ```
 
-And we're using 6-bytes less memory without sacrificing read performance.
+Which is taking 16-bytes of memory. That's a 33% drop in memory use! Consider a million of these structs in an array, it will make the difference between a night and a day.
 
-For certain types of applications, it may be necessary to adjust the way we allocate data on memory to avoid superfluous padding and thus unnecessary use of memory.
+For certain types of applications such as operating systems or memory-constrained embedded systems, it may be critical to adjust the way we allocate data on memory.
 
-However, adjusting a few scalar values in your Rust programs is not probably going to yield any significant memory savings, but things get more interesting when we apply these ideas to data structures.
+Something you might ask is that why do compilers not reorder our struct fields for us? In case of C, the language was originally designed for writing operating systems and other code close to the metal. An automatic reorder would interfere with a systems programmer's ability to lay out structs to match the byte and bit-level layouts of memory-mapped device control blocks.
 
-## Rust functionality
+In case of Rust, the reason is probably, because it's a safer choice not to reorder them -- or at least, because the language is still in its infancy and it has not been considered a priority.
 
-Rust provides functionality for dealing with data alignment. The most common functions are [align_of](http://doc.rust-lang.org/std/mem/fn.align_of.html) and [min_align_of](http://doc.rust-lang.org/std/mem/fn.min_align_of.html).
-
-Here's an example:

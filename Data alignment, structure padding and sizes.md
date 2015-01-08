@@ -292,7 +292,7 @@ The memory layouts look like this:
 *--------*--------*
 ```
 
-This is because Rust is forcing the alignment to be 1, as if you specified `pack(1)` in C.
+This is because Rust is forcing the alignment to be 1 (i.e. no alignment), as if you specified `pack(1)` in C.
 
 ## CPU caches
 

@@ -261,7 +261,7 @@ Would output:
 0 4 6
 ```
 
-Because it forces the alignment for double to be 2 instead of the usual 4. This means that the struct will be packed more tightly, but you will give up read performance.
+Because it forces the alignment for double to be 2 instead of the usual 8. This means that the struct will be packed more tightly, but you will give up read performance.
 
 Rust only supports a simple flag without parameters at this point:
 

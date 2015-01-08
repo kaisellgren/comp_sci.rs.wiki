@@ -4,7 +4,7 @@
 
 Data alignment refers to the act of aligning data on memory to be easier to fetch by the CPU.
 
-A CPU fetches data from memory in *word* sized chunks at once. The word size is dependent on the platform. For a 64-bit platform, it would be 8-bytes, meaning that the CPU would fetch data in multiples of 8.
+A modern CPU fetches data from memory in multiples of *word* sized chunks. The word size is dependent on the platform. For a 64-bit platform, it would be 8-bytes, meaning that the CPU would fetch data in multiples of 8.
 
 The storage for data does not normally start at arbitrary byte addresses in memory. Aligning data in memory to be in multiples of word size helps the read performance. For example, consider the following stack allocations:
 

@@ -220,6 +220,8 @@ bitflags! {
 
 The size of this `MyFlags` struct equals to 1, and gives you the opportunity to encode several booleans (or other data) more efficiently.
 
+The STL `std::vector<bool>` is actually encoded in bits rather than bytes. Rust learnt from this mistake and did not follow it, but instead provided the `Bitv` and `BitvSet` types. You should prefer `Bitv` instead of bitflags where possible.
+
 ### pack()
 
 In most C compilers, you can define a pragma that alters how a struct is packed/aligned. For example, a `#pragma pack(2)` would force any struct member with an alignment greater than 2, to become 2.

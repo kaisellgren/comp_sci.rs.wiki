@@ -107,7 +107,7 @@ The memory addresses for me were:
 *--------*
 ```
 
-As you can see, the `b` value with an alignment of 2 had some 1-byte padding in front of it. `c` has an alignment of 4 and it so happened to perfectly fall in position 4 (divisible by its alignment — 73792288 % 4 == 0).
+As you can see, the `b` value with an alignment of 2 had some 1-byte padding in front of it. `c` has an alignment of 4 and it so happened to perfectly fall in position 73792288, which is divisible by its alignment — 73792288 % 4 == 0.
 
 Rust provides a way to get the alignment of a struct or any type with its [min_align_of()](http://doc.rust-lang.org/std/mem/fn.min_align_of.html).
 
